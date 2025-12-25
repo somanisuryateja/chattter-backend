@@ -16,12 +16,15 @@ const __dirname = path.resolve();
 
 app.use(express.json({ limit: "50mb" })); // Increase limit for base64 images
 app.use(cookieParser());
-app.use(
-    cors({
-        origin: true, // Allow any origin
-        credentials: true,
-    })
-);
+
+// CORS configuration
+const corsOptions = {
+    origin: process.env.NODE_ENV === "production"
+        ? process.env.CLIENT_URL || true  // Use CLIENT_URL if set, else allow all
+        : true,  // Allow any origin in development
+    credentials: true,
+};
+app.use(cors(corsOptions));
 
 // Debug middleware for uploads
 app.use("/uploads", (req, res, next) => {
